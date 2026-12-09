@@ -155,6 +155,10 @@ meaningless). Omit `--lat/--lon` for a planets-only chart.
   population over 15,000 (or capitals). Smaller birth towns: pass `--lat/--lon`,
   or use the nearest listed town (a few km barely moves the cusps).
 
+## How it is made
+
+Michael Borck had the idea for ASTRON and directs the work. Generative AI models were used all through its development, for brainstorming, for trying out versions, and for writing most of the code and text. He reviews and approves what is published. The built-in fluent paragraphs were also written by AI during development, as said above.
+
 ## License
 
 AGPL-3.0 — required by the Swiss Ephemeris, which is dual-licensed AGPL/commercial.
