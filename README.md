@@ -159,7 +159,7 @@ meaningless). Omit `--lat/--lon` for a planets-only chart.
 
 ## How it is made
 
-Michael Borck had the idea for ASTRON and directs the work. Generative AI models were used all through its development, for brainstorming, for trying out versions, and for writing most of the code and text. He reviews and approves what is published. The built-in fluent paragraphs were also written by AI during development, as said above.
+Michael Borck had the idea for ASTRON and directs the work. Generative AI models were used all through its development, for brainstorming, for trying out versions, and for writing most of the code and text. He reviews and approves what is published. The built-in fluent paragraphs were also written by AI during development, as said above. [The journal](JOURNAL.md) tells how it came about.
 
 ## License
 
