@@ -8,6 +8,8 @@ sidereal are both first-class citizens. A [Retroverse Studios](https://retrovers
 project, sibling to [NUMERON](https://numeron.retroverse.studio) — same spirit:
 the maths is real and shown honestly; the meaning belongs to the tradition, not to fate.
 
+There is a small [ASTRON for the Atari 2600](https://astron-2600.retroverse.studio) too.
+
 ## Status
 
 Phase 1 in progress. Working today:
