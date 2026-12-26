@@ -1224,9 +1224,10 @@ export default function App() {
       <footer className="mt-10 text-xs text-crt-dim leading-relaxed max-w-3xl">
         <p>
           The astronomy is real (Swiss Ephemeris, arcsecond precision, running
-          in your browser — nothing leaves this page). The meanings belong to a
-          symbolic tradition, not to predictive science. Enjoy it the way the
-          tradition deserves: curiously, and with both feet on the ground.
+          in your browser — nothing leaves this page unless you turn on the AI
+          reading with your own key). The meanings belong to a symbolic
+          tradition, not to predictive science. Enjoy it the way the tradition
+          deserves: curiously, and with both feet on the ground.
         </p>
         <p className="mt-2">
           Electional search, rectification, fixed stars and HTML reports live in

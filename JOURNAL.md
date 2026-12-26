@@ -49,3 +49,4 @@ The audit also made a mistake. It took out a library that looked unused, and the
 - 2026-12-09: the README and the landing page say how AI was used.
 - 2026-12-23 to 25: a small [ASTRON for the Atari 2600](https://astron-2600.retroverse.studio/) was made, with this app's sums as its source. It has [its own journal](https://astron-2600.retroverse.studio/journal.html). Michael asked for quiet links between the two sites.
 - 2026-12-26: a birthday, or two, can be handed on from the Atari version in the part of a link after the #. The app then asks for the place and the time, which the cartridge never knew. The controls at the top and the finished chart also ran off the side of a phone, and no longer do.
+- 2026-12-27: Michael asked for the privacy to be said clearly. The front page now names the one exception, the AI reading with your own key.
