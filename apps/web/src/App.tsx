@@ -60,6 +60,7 @@ import {
   panel,
 } from "./components/glyphs";
 import { getProvider } from "./lib/astro";
+import { parseAtariLink } from "./lib/atari-link";
 import {
   castNatal,
   castMoment,
@@ -146,6 +147,8 @@ interface TabProps {
   overridesApi: OverridesApi;
   narrator: LoadedNarrator;
   wheelTheme: WheelThemeOpt;
+  /** A second birthday sent on from the Atari 2600 version. */
+  dateB?: string;
 }
 
 function PersonPanel({
@@ -216,7 +219,7 @@ function NatalTab({
   );
   const harmonicN = parseInt(harmonic, 10);
   return (
-    <div className="grid lg:grid-cols-[340px_1fr] gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
       <PersonPanel
         title="BIRTH DATA"
         person={person}
@@ -365,7 +368,7 @@ function DashasTab({ person, setPerson, peopleApi }: TabProps) {
   const fmtD = (d: Date) => DateTime.fromJSDate(d).toFormat("yyyy-LL-dd");
 
   return (
-    <div className="grid lg:grid-cols-[340px_1fr] gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
       <PersonPanel
         title="BIRTH DATA"
         person={person}
@@ -488,7 +491,7 @@ function TransitsTab({
   }>();
 
   return (
-    <div className="grid lg:grid-cols-[340px_1fr] gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
       <PersonPanel
         title="NATAL DATA"
         person={person}
@@ -641,7 +644,7 @@ function ReturnsTab({
   const cast = useCast<{ chart: Chart; note: string }>();
 
   return (
-    <div className="grid lg:grid-cols-[340px_1fr] gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
       <PersonPanel
         title="NATAL DATA"
         person={person}
@@ -742,7 +745,7 @@ function ProgressedTab({
   const cast = useCast<{ chart: Chart; arc: number; note: string }>();
 
   return (
-    <div className="grid lg:grid-cols-[340px_1fr] gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
       <PersonPanel
         title="NATAL DATA"
         person={person}
@@ -811,12 +814,13 @@ function RelationshipTab({
   scheme,
   peopleApi,
   wheelTheme,
+  dateB,
 }: TabProps) {
   const [kind, setKind] = useState<"synastry" | "composite" | "davison">(
     "synastry",
   );
   const [personB, setPersonB] = useState<PersonDraft>({
-    date: "",
+    date: dateB ?? "",
     time: "",
     city: undefined,
   });
@@ -832,7 +836,7 @@ function RelationshipTab({
   >();
 
   return (
-    <div className="grid lg:grid-cols-[340px_1fr] gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
       <div className="space-y-6">
         <PersonPanel
           title="PERSON A"
@@ -1023,11 +1027,25 @@ function DisclaimerGate() {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("NATAL");
-  const [person, setPerson] = useState<PersonDraft>({
-    date: "1990-06-15",
-    time: "10:00",
-  });
+  // One or two birthdays from the Atari 2600 version, in the link after the #
+  const [sent, setSent] = useState(() => parseAtariLink(location.hash));
+  const [tab, setTab] = useState<Tab>(
+    sent?.length === 2 ? "RELATIONSHIP" : "NATAL",
+  );
+  const [person, setPerson] = useState<PersonDraft>(
+    sent ? { date: sent[0]!, time: "" } : { date: "1990-06-15", time: "10:00" },
+  );
+  useEffect(() => {
+    const open = () => {
+      const got = parseAtariLink(location.hash);
+      if (!got) return;
+      setSent(got);
+      setPerson({ date: got[0]!, time: "" });
+      setTab(got.length === 2 ? "RELATIONSHIP" : "NATAL");
+    };
+    addEventListener("hashchange", open);
+    return () => removeEventListener("hashchange", open);
+  }, []);
   const [zodiacChoice, setZodiacChoice] = useState<"tropical" | Ayanamsa>(
     "tropical",
   );
@@ -1071,6 +1089,7 @@ export default function App() {
     overridesApi,
     narrator,
     wheelTheme,
+    dateB: sent?.[1],
   };
 
   return (
@@ -1086,7 +1105,7 @@ export default function App() {
             tradition
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <div>
             <label className={label}>THEME</label>
             <button
@@ -1184,12 +1203,22 @@ export default function App() {
         ))}
       </nav>
 
+      {sent && (tab === "NATAL" || tab === "RELATIONSHIP") && (
+        <p role="status" className="mb-6 text-crt-text">
+          {sent.length === 2
+            ? "Both birthdays came with you from the Atari. Add where each of you was born, and the time if you know it."
+            : "Your birthday came with you from the Atari. Add where you were born, and the time if you know it."}
+        </p>
+      )}
+
       {tab === "NATAL" && <NatalTab {...tabProps} />}
       {tab === "TRANSITS" && <TransitsTab {...tabProps} />}
       {tab === "RETURNS" && <ReturnsTab {...tabProps} />}
       {tab === "PROGRESSED" && <ProgressedTab {...tabProps} />}
       {tab === "DASHAS" && <DashasTab {...tabProps} />}
-      {tab === "RELATIONSHIP" && <RelationshipTab {...tabProps} />}
+      {tab === "RELATIONSHIP" && (
+        <RelationshipTab key={sent?.join()} {...tabProps} />
+      )}
       {tab === "LIBRARY" && <LibraryTab api={overridesApi} />}
 
       <footer className="mt-10 text-xs text-crt-dim leading-relaxed max-w-3xl">

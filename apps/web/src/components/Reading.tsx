@@ -83,7 +83,7 @@ export function Reading({
       <select
         value={mode}
         onChange={(e) => setMode(e.target.value as ReadingMode)}
-        className="bg-crt-bg border border-crt-line rounded px-2 py-1 text-xs text-crt-text"
+        className="max-w-full bg-crt-bg border border-crt-line rounded px-2 py-1 text-xs text-crt-text"
       >
         <option value="parts">in parts — no AI, fully deterministic</option>
         <option value="fluent">fluent — built-in set, AI-written once</option>
