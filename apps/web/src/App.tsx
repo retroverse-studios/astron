@@ -60,7 +60,7 @@ import {
   panel,
 } from "./components/glyphs";
 import { getProvider } from "./lib/astro";
-import { parseAtariLink } from "./lib/atari-link";
+import { parseAtariLink, takeAtariLink } from "./lib/atari-link";
 import {
   castNatal,
   castMoment,
@@ -1027,8 +1027,8 @@ function DisclaimerGate() {
 }
 
 export default function App() {
-  // One or two birthdays from the Atari 2600 version, in the link after the #
-  const [sent, setSent] = useState(() => parseAtariLink(location.hash));
+  // One or two birthdays from the Atari 2600 version, scrambled, in the link after the #
+  const [sent, setSent] = useState(takeAtariLink);
   const [tab, setTab] = useState<Tab>(
     sent?.length === 2 ? "RELATIONSHIP" : "NATAL",
   );
@@ -1037,7 +1037,8 @@ export default function App() {
   );
   useEffect(() => {
     const open = () => {
-      const got = parseAtariLink(location.hash);
+      if (!parseAtariLink(location.hash)) return;
+      const got = takeAtariLink();
       if (!got) return;
       setSent(got);
       setPerson({ date: got[0]!, time: "" });
