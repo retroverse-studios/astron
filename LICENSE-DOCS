@@ -1,0 +1,23 @@
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+(CC BY-NC-SA 4.0)
+
+Copyright (c) 2026 Michael Borck
+
+This license applies to THE BEGINNER'S BOOK in this project:
+
+  - its words, in book/signs.txt and book/pages.py
+  - its pictures and pages, in landing/public/astron-book.pdf and
+    landing/public/book.webp
+
+You may share and adapt the book if you give credit, link to the license and
+say what you changed. You may not use it commercially. If you adapt it, share
+the result under the same license.
+
+This is a summary, not a substitute for the license. The full text is at:
+
+  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Everything else in this repository, including the programs in book/, is
+licensed under the GNU Affero General Public License, version 3
+(AGPL-3.0-only): see the LICENSE file. The places and dates in the book come
+from the Swiss Ephemeris, (c) Astrodienst AG.

@@ -8,6 +8,8 @@ sidereal are both first-class citizens. A [Retroverse Studios](https://retrovers
 project, sibling to [NUMERON](https://numeron.retroverse.studio) — same spirit:
 the maths is real and shown honestly; the meaning belongs to the tradition, not to fate.
 
+**Beginner's book:** [Looking people up](https://astron.retroverse.studio/astron-book.pdf), 112 pages, free (PDF, 4 MB)
+
 There is a small [ASTRON for the Atari 2600](https://astron-2600.retroverse.studio) too.
 
 ## Status
@@ -82,6 +84,7 @@ astron/
 │   ├── atlas/           # Offline gazetteer (GeoNames), timezone/LMT resolution
 │   ├── charts/          # SVG chart wheel renderer (natal wheels, bi-wheels)
 │   └── ephemeris-wasm/  # Swiss Ephemeris WASM provider for browsers
+├── book/                # The beginner's book: its words, and the programs that make it
 └── apps/
     ├── cli/             # astron command-line app
     ├── web/             # React web app — fully client-side charts
@@ -137,6 +140,10 @@ pnpm --filter astron-desktop build   # .app/.dmg on macOS
 
 # Tests
 pnpm test
+
+# The beginner's book (the top of book/make.py lists what it needs)
+node book/sky.mjs      # after pnpm build: asks the engine for every place and date
+python3 book/make.py   # writes landing/public/astron-book.pdf
 ```
 
 Omit `--time` and ASTRON casts a noon "no time" chart (houses withheld, as they'd be
@@ -157,13 +164,15 @@ meaningless). Omit `--lat/--lon` for a planets-only chart.
   population over 15,000 (or capitals). Smaller birth towns: pass `--lat/--lon`,
   or use the nearest listed town (a few km barely moves the cusps).
 
-## How it is made
+## Who made this, and how
 
-Michael Borck had the idea for ASTRON and directs the work. Generative AI models were used all through its development, for brainstorming, for trying out versions, and for writing most of the code and text. He reviews and approves what is published. The built-in fluent paragraphs were also written by AI during development, as said above. [The journal](JOURNAL.md) tells how it came about.
+Michael Borck had the idea for ASTRON and directs the work. Generative AI models were used all through its development, for brainstorming, for trying out versions, and for writing most of the code and text. He reviews and approves what is published. The built-in fluent paragraphs were also written by AI during development, as said above. [`AI-USE.md`](AI-USE.md) has the full account, and [the journal](JOURNAL.md) tells how it came about.
 
 ## License
 
 AGPL-3.0 — required by the Swiss Ephemeris, which is dual-licensed AGPL/commercial.
+The words and pictures of the beginner's book are under CC BY-NC-SA 4.0: see
+[LICENSE-DOCS](LICENSE-DOCS).
 
 ## The fine print
 
