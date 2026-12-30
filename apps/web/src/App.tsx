@@ -984,48 +984,6 @@ function RelationshipTab({
   );
 }
 
-function DisclaimerGate() {
-  const [acked, setAcked] = useState(
-    () => localStorage.getItem("astron.disclaimerAck") === "true",
-  );
-  if (acked) return null;
-  return (
-    <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Before we begin"
-        className="max-w-lg w-full border border-crt-line rounded bg-crt-bg p-6 space-y-3"
-      >
-        <h2 className="text-crt-bright tracking-[0.2em]">
-          ✷ ASTRON // BEFORE WE BEGIN
-        </h2>
-        <p className="text-sm text-crt-text leading-relaxed">
-          The astronomy here is real — the Swiss Ephemeris, to arcsecond
-          precision. The meanings attached to it belong to a symbolic tradition,
-          not to predictive science.
-        </p>
-        <p className="text-sm text-crt-text leading-relaxed">
-          No predictions. No medical, financial or legal advice. The sky
-          supplies symbols, not verdicts — entertainment and cultural
-          exploration only.
-        </p>
-        <p className="text-sm text-crt-dim">Do you understand?</p>
-        <button
-          className={button}
-          autoFocus
-          onClick={() => {
-            localStorage.setItem("astron.disclaimerAck", "true");
-            setAcked(true);
-          }}
-        >
-          [ ACKNOWLEDGED ]
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
   // One or two birthdays from the Atari 2600 version, scrambled, in the link after the #
   const [sent, setSent] = useState(takeAtariLink);
@@ -1095,15 +1053,17 @@ export default function App() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <DisclaimerGate />
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl tracking-[0.3em] text-crt-bright">
             ✷ ASTRON
           </h1>
           <p className="text-crt-dim mt-1 text-sm">
-            The Clockwork of the Heavens, Charted. — real astronomy, honest
-            tradition
+            The Clockwork of the Heavens, Charted.
+          </p>
+          <p className="text-crt-text mt-1 text-sm">
+            It is for fun. There is no scientific evidence that astrology works,
+            and nothing here predicts anything.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -1226,9 +1186,10 @@ export default function App() {
         <p>
           The astronomy is real (Swiss Ephemeris, arcsecond precision, running
           in your browser — nothing leaves this page unless you turn on the AI
-          reading with your own key). The meanings belong to a symbolic
-          tradition, not to predictive science. Enjoy it the way the tradition
-          deserves: curiously, and with both feet on the ground.
+          reading with your own key). The meanings belong to an old tradition,
+          and are for fun. There is no scientific evidence that astrology works.
+          Nothing here predicts anything, and none of it is medical, financial
+          or legal advice.
         </p>
         <p className="mt-2">
           Electional search, rectification, fixed stars and HTML reports live in
