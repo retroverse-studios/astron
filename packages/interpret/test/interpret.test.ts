@@ -91,6 +91,28 @@ describe("ai prompt", () => {
   });
 });
 
+describe("nakshatra notes", () => {
+  it("has a different one for each of the 27, and they can be edited", async () => {
+    const { NAKSHATRAS } = await import("@astron/core");
+    const { NAKSHATRA_NOTES, countOverrides, mergeContent, parseOverrides } =
+      await import("../src/index.js");
+    for (const n of NAKSHATRAS)
+      expect(NAKSHATRA_NOTES[n].length, n).toBeGreaterThan(60);
+    expect(new Set(Object.values(NAKSHATRA_NOTES)).size).toBe(27);
+
+    const mine = parseOverrides(
+      JSON.stringify({
+        version: 1,
+        nakshatraNotes: { Mula: "my own root", Nowhere: "ignored" },
+      }),
+    );
+    expect(countOverrides(mine)).toBe(1);
+    const merged = mergeContent(mine).nakshatraNotes;
+    expect(merged.Mula).toBe("my own root");
+    expect(merged.Revati).toBe(NAKSHATRA_NOTES.Revati);
+  });
+});
+
 describe("content overrides", () => {
   it("merges sparse edits over shipped text and counts them", async () => {
     const {

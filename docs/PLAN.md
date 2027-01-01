@@ -204,6 +204,17 @@ of a circular signed function, wrap-guarded, refined by bisection to ~1s.
       character. ("Pidgin" was deliberately not included: Pidgin/Tok Pisin
       are real languages, not costumes.) CLI --ai-voice; web voice selector.
 
+### Phase 7g ✅ (other ways of reading the same chart)
+
+- [x] Nakshatras (`nakshatraOf`): name, quarter, lord, deity, picture; notes for
+      the Moon are part of the editable library and the same in every voice.
+      Shown in the DASHAS tab and `astron dashas`.
+- [x] Old Western (`readSect`, `profectionAt`): sect, whole signs, the seven
+      visible planets, traditional rulers, annual profections. OLD WESTERN tab
+      and `astron profections`.
+- Not here on purpose: Chinese astrology. It has no wheel, planets or houses,
+  so it is a project of its own, BESTION.
+
 ### Remaining (7f)
 
 - Electional/rectification UI in the web app; report button in the web app;

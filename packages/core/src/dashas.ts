@@ -1,5 +1,5 @@
+import { nakshatraOf } from "./nakshatras.js";
 import { julianDayUtc, utcFromJulianDay } from "./time.js";
-import { norm360 } from "./zodiac.js";
 
 export type DashaLord =
   | "ketu"
@@ -26,7 +26,6 @@ const SEQUENCE: [DashaLord, number][] = [
 ];
 
 const YEAR_DAYS = 365.25;
-const NAKSHATRA_SPAN = 360 / 27; // 13°20′
 
 export interface DashaPeriod {
   lord: DashaLord;
@@ -45,11 +44,8 @@ export function vimshottariDashas(
   birthUtc: Date,
   cycles = 1,
 ): DashaPeriod[] {
-  const lon = norm360(siderealMoonLongitude);
-  const nakshatra = Math.floor(lon / NAKSHATRA_SPAN);
-  const traversed = (lon % NAKSHATRA_SPAN) / NAKSHATRA_SPAN;
-
-  const firstIndex = nakshatra % 9;
+  const { number, traversed } = nakshatraOf(siderealMoonLongitude);
+  const firstIndex = (number - 1) % 9;
   const periods: DashaPeriod[] = [];
   let jd = julianDayUtc(birthUtc);
 

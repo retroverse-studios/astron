@@ -1,4 +1,10 @@
-import type { AspectName, Body, Dignity, Sign } from "@astron/core";
+import type {
+  AspectName,
+  Body,
+  Dignity,
+  NakshatraName,
+  Sign,
+} from "@astron/core";
 import {
   ASPECT_LENSES,
   DIGNITY_NOTES,
@@ -8,8 +14,9 @@ import {
   type Lensed,
 } from "./content.js";
 import { FLUENT_PLACEMENTS } from "./fluent.js";
+import { NAKSHATRA_NOTES } from "./nakshatras.js";
 
-/** Everything readable is editable: the full content surface. */
+/** Everything a chart reading is put together from. */
 export interface ContentSet {
   planetArchetypes: Record<Body, string>;
   signLenses: Record<Sign, Lensed>;
@@ -20,12 +27,22 @@ export interface ContentSet {
   fluentPlacements: Record<Body, Record<Sign, string>>;
 }
 
-export const SHIPPED_CONTENT: ContentSet = {
+/**
+ * The whole library: what a narrator can put in its own voice, and the notes
+ * on the nakshatras, which are the same in every voice. They belong to a
+ * living tradition, so no pirate gets to joke about them.
+ */
+export interface LibraryContent extends ContentSet {
+  nakshatraNotes: Record<NakshatraName, string>;
+}
+
+export const SHIPPED_CONTENT: LibraryContent = {
   planetArchetypes: PLANET_ARCHETYPES,
   signLenses: SIGN_LENSES,
   houseDomains: HOUSE_DOMAINS,
   aspectLenses: ASPECT_LENSES,
   dignityNotes: DIGNITY_NOTES,
+  nakshatraNotes: NAKSHATRA_NOTES,
   fluentPlacements: FLUENT_PLACEMENTS,
 };
 
@@ -42,13 +59,14 @@ export interface ContentOverrides {
   houseDomains?: Record<string, string>;
   aspectLenses?: Partial<Record<AspectName, Partial<Lensed>>>;
   dignityNotes?: Partial<Record<Dignity, string>>;
+  nakshatraNotes?: Partial<Record<NakshatraName, string>>;
   fluentPlacements?: Partial<Record<Body, Partial<Record<Sign, string>>>>;
 }
 
 export const EMPTY_OVERRIDES: ContentOverrides = { version: 1 };
 
 /** Shipped text with the user's edits laid over it. */
-export function mergeContent(overrides?: ContentOverrides): ContentSet {
+export function mergeContent(overrides?: ContentOverrides): LibraryContent {
   if (!overrides || countOverrides(overrides) === 0) return SHIPPED_CONTENT;
   const signLenses = { ...SHIPPED_CONTENT.signLenses };
   for (const [sign, patch] of Object.entries(overrides.signLenses ?? {})) {
@@ -87,6 +105,10 @@ export function mergeContent(overrides?: ContentOverrides): ContentSet {
       ...SHIPPED_CONTENT.dignityNotes,
       ...overrides.dignityNotes,
     },
+    nakshatraNotes: {
+      ...SHIPPED_CONTENT.nakshatraNotes,
+      ...overrides.nakshatraNotes,
+    },
     fluentPlacements,
   };
 }
@@ -97,6 +119,7 @@ export function countOverrides(overrides?: ContentOverrides): number {
   let n = 0;
   n += Object.keys(overrides.planetArchetypes ?? {}).length;
   n += Object.keys(overrides.dignityNotes ?? {}).length;
+  n += Object.keys(overrides.nakshatraNotes ?? {}).length;
   n += Object.keys(overrides.houseDomains ?? {}).length;
   for (const patch of Object.values(overrides.signLenses ?? {}))
     n += Object.keys(patch).length;
@@ -122,6 +145,7 @@ const SECTIONS = [
   "houseDomains",
   "aspectLenses",
   "dignityNotes",
+  "nakshatraNotes",
   "fluentPlacements",
 ] as const;
 
@@ -139,6 +163,8 @@ function allowedKeys(section: (typeof SECTIONS)[number]): {
       return { outer: Object.keys(SHIPPED_CONTENT.planetArchetypes) };
     case "dignityNotes":
       return { outer: Object.keys(SHIPPED_CONTENT.dignityNotes) };
+    case "nakshatraNotes":
+      return { outer: Object.keys(SHIPPED_CONTENT.nakshatraNotes) };
     case "houseDomains":
       return { outer: HOUSE_KEYS };
     case "signLenses":

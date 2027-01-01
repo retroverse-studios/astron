@@ -14,6 +14,8 @@ import {
   harmonicChart,
   houseOf,
   lunarReturn,
+  nakshatraOf,
+  norm360,
   scanTransits,
   TRANSIT_SCAN_BODIES,
   secondaryProgression,
@@ -21,9 +23,11 @@ import {
   solarReturn,
   synastry,
   synastryBouquet,
+  TRADITIONAL_BODIES,
   vargaSign,
   vimshottariDashas,
   type Ayanamsa,
+  type Body,
   type Chart,
   type DashaPeriod,
   type EphemerisProvider,
@@ -31,7 +35,10 @@ import {
   type TransitHit,
   type Varga,
 } from "@astron/core";
+import { mergeContent } from "@astron/interpret";
 import { LibraryTab } from "./components/LibraryTab";
+import { NakshatraPanel } from "./components/NakshatraPanel";
+import { OldWestern } from "./components/OldWestern";
 import { Reading } from "./components/Reading";
 import {
   loadNarrator,
@@ -75,6 +82,7 @@ const TABS = [
   "RETURNS",
   "PROGRESSED",
   "DASHAS",
+  "OLD WESTERN",
   "RELATIONSHIP",
   "LIBRARY",
 ] as const;
@@ -360,8 +368,16 @@ function NatalTab({
   );
 }
 
-function DashasTab({ person, setPerson, peopleApi }: TabProps) {
-  const cast = useCast<{ moonLon: number; periods: DashaPeriod[] }>();
+/** The seven that can be seen, and Rahu. Ketu is worked out from Rahu. */
+const VEDIC_BODIES: Body[] = [...TRADITIONAL_BODIES, "trueNode"];
+
+function DashasTab({ person, setPerson, peopleApi, overridesApi }: TabProps) {
+  const cast = useCast<{
+    chart: Chart;
+    noTime: boolean;
+    moonLon: number;
+    periods: DashaPeriod[];
+  }>();
   const now = new Date();
   const current = cast.result ? dashaAt(cast.result.periods, now) : undefined;
   const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
@@ -381,31 +397,68 @@ function DashasTab({ person, setPerson, peopleApi }: TabProps) {
           onClick={() =>
             void cast.run((p) => {
               if (!person.city) throw new Error("Pick a birthplace first.");
-              const { chart } = castNatal(p, person, {
+              const { chart, noTime } = castNatal(p, person, {
                 zodiac: { type: "sidereal", ayanamsa: "lahiri" },
                 houseSystem: "wholeSign",
               });
               const moon = chart.positions.find((x) => x.body === "moon")!;
               return {
+                chart,
+                noTime,
                 moonLon: moon.longitude,
                 periods: vimshottariDashas(moon.longitude, chart.utc),
               };
             })
           }
         >
-          {cast.busy ? "computing…" : "COMPUTE DASHAS"}
+          {cast.busy ? "computing…" : "NAKSHATRAS & DASHAS"}
         </button>
         {cast.error && <p className="text-red-400 text-sm">{cast.error}</p>}
         {cast.result && (
           <p className="text-xs text-crt-dim">
             sidereal ☽ {formatLongitude(cast.result.moonLon)} (Lahiri) —
-            Vimshottari is a Vedic technique and always uses the sidereal Moon
+            nakshatras and Vimshottari are Vedic and always use the sidereal
+            Moon
           </p>
+        )}
+        {cast.result?.noTime && (
+          <Notices
+            notes={[
+              "unknown time: worked out for noon. The Moon's nakshatra may be the one before or after, and the dasha dates can be years out",
+            ]}
+          />
         )}
       </PersonPanel>
       <div className="space-y-6">
         {cast.result ? (
           <>
+            <NakshatraPanel
+              points={[
+                ...cast.result.chart.positions
+                  .filter((p) => VEDIC_BODIES.includes(p.body))
+                  .map((p) => ({
+                    label: `${GLYPHS[p.body]} ${p.body === "trueNode" ? "Rahu" : BODY_NAMES[p.body]}`,
+                    longitude: p.longitude,
+                  })),
+                ...cast.result.chart.positions
+                  .filter((p) => p.body === "trueNode")
+                  .map((p) => ({
+                    label: "☋ Ketu",
+                    longitude: norm360(p.longitude + 180),
+                  })),
+                ...(cast.result.chart.houses
+                  ? [
+                      {
+                        label: "AC Rising",
+                        longitude: cast.result.chart.houses.ascendant,
+                      },
+                    ]
+                  : []),
+              ]}
+              moon={nakshatraOf(cast.result.moonLon)}
+              notes={mergeContent(overridesApi.overrides).nakshatraNotes}
+              personalised={overridesApi.overrides.nakshatraNotes}
+            />
             <div className={panel + " p-4"}>
               <h2 className="text-crt-dim text-xs mb-3 tracking-widest">
                 VIMSHOTTARI MAHADASHAS
@@ -464,7 +517,87 @@ function DashasTab({ person, setPerson, peopleApi }: TabProps) {
           </>
         ) : (
           <div className={panel + " p-16 text-center text-crt-dim"}>
-            the Vedic planetary periods — 120 years, nine lords
+            the Moon&rsquo;s nakshatra, and the planetary periods that start
+            from it: 120 years, nine lords
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function OldWesternTab({ person, setPerson, peopleApi }: TabProps) {
+  const cast = useCast<{
+    chart: Chart;
+    birth: string;
+    notes: (string | false)[];
+  }>();
+  const [on, setOn] = useState(() => DateTime.now().toISODate());
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
+      <PersonPanel
+        title="BIRTH DATA"
+        person={person}
+        setPerson={setPerson}
+        peopleApi={peopleApi}
+      >
+        <button
+          className={button + " w-full"}
+          disabled={cast.busy}
+          onClick={() =>
+            void cast.run((p) => {
+              if (!person.city) throw new Error("Pick a birthplace first.");
+              if (!person.time)
+                throw new Error(
+                  "The old way needs a birth time: all of it is counted from the rising sign.",
+                );
+              const { chart, resolved } = castNatal(p, person, {
+                zodiac: { type: "tropical" },
+                houseSystem: "wholeSign",
+              });
+              const seven = chart.positions.filter((x) =>
+                TRADITIONAL_BODIES.includes(x.body),
+              );
+              return {
+                chart: { ...chart, positions: seven, aspects: [] },
+                birth: person.date,
+                notes: chartNotes(chart, resolved.method),
+              };
+            })
+          }
+        >
+          {cast.busy ? "computing…" : "READ THE OLD WAY"}
+        </button>
+        <div>
+          <label className={label} htmlFor="profection-date">
+            YEAR OF LIFE ON
+          </label>
+          <input
+            id="profection-date"
+            type="date"
+            value={on}
+            onChange={(e) => setOn(e.target.value)}
+            className={input}
+          />
+        </div>
+        {cast.error && <p className="text-red-400 text-sm">{cast.error}</p>}
+        {cast.result && <Notices notes={cast.result.notes} />}
+        <p className="text-xs text-crt-dim">
+          Seven planets, whole signs, the old rulers and the seasons&rsquo;
+          zodiac, whatever is chosen at the top of the page.
+        </p>
+      </PersonPanel>
+      <div className="space-y-6">
+        {cast.result ? (
+          <OldWestern
+            chart={cast.result.chart}
+            birthDate={cast.result.birth}
+            on={on}
+          />
+        ) : (
+          <div className={panel + " p-16 text-center text-crt-dim"}>
+            Western astrology as it was for most of its life: born by day or by
+            night, and whose year it is
           </div>
         )}
       </div>
@@ -1177,6 +1310,7 @@ export default function App() {
       {tab === "RETURNS" && <ReturnsTab {...tabProps} />}
       {tab === "PROGRESSED" && <ProgressedTab {...tabProps} />}
       {tab === "DASHAS" && <DashasTab {...tabProps} />}
+      {tab === "OLD WESTERN" && <OldWesternTab {...tabProps} />}
       {tab === "RELATIONSHIP" && (
         <RelationshipTab key={sent?.join()} {...tabProps} />
       )}

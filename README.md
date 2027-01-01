@@ -37,6 +37,13 @@ Phase 1 in progress. Working today:
 - **Depth**: harmonic charts (`--harmonic 9`), the full varga set
   (D1/D2/D3/D7/D9/D10/D12/D30/D60), Vimshottari dashas (`astron dashas`),
   Parts of Fortune and Spirit
+- **Nakshatras**: the Moon's lunar mansion out of 27, with its quarter, picture,
+  deity and planet, a short reading, and a table for the other planets and the
+  rising sign (`astron dashas`, or the DASHAS tab)
+- **Old Western**: the chart as the ancient Greek astrologers read it, with seven
+  planets, whole signs and the old rulers. It says if you were born by day or by
+  night, and works out annual profections, which give each year of life a house
+  and a planet (`astron profections`, or the OLD WESTERN tab)
 - **Electional search**: `astron electional` finds windows that dodge the classic
   cautions (void-of-course Moon, chosen retrogrades, Moon signs, waning Moon)
 - **Rectification**: `astron rectify --between 06:00-12:00 --events ...` ranks
@@ -114,6 +121,9 @@ pnpm --filter astron-cli --silent dev natal -d 1879-03-14 -t 11:30 -p "Ulm, Germ
 
 # Julian calendar date
 pnpm --filter astron-cli --silent dev natal -d 1642-12-25 --julian -p "Grantham"
+
+# Old Western: born by day or night, and whose year it is
+pnpm --filter astron-cli --silent dev profections -d 1955-02-24 -t 21:15 -p "San Francisco"
 
 # Exact transit dates, returns, progressions, sky calendar
 pnpm --filter astron-cli --silent dev transits -d 1955-02-24 -t 21:15 -p "San Francisco" --scan 30

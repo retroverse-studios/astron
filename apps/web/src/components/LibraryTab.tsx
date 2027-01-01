@@ -1,4 +1,10 @@
-import { SIGNS, type AspectName, type Body, type Sign } from "@astron/core";
+import {
+  NAKSHATRAS,
+  SIGNS,
+  type AspectName,
+  type Body,
+  type Sign,
+} from "@astron/core";
 import { mergeContent, SHIPPED_CONTENT } from "@astron/interpret";
 import { useRef, useState } from "react";
 import type { OverridesApi } from "../lib/overrides-store";
@@ -17,6 +23,7 @@ const SECTIONS = [
   "houses",
   "aspects",
   "dignities",
+  "nakshatras",
   "fluent",
 ] as const;
 type Section = (typeof SECTIONS)[number];
@@ -284,6 +291,17 @@ export function LibraryTab({ api }: { api: OverridesApi }) {
               />
             ),
           )}
+
+        {section === "nakshatras" &&
+          NAKSHATRAS.map((n) => (
+            <EditField
+              key={n}
+              label={`☽ in ${n}`}
+              value={merged.nakshatraNotes[n]}
+              shipped={SHIPPED_CONTENT.nakshatraNotes[n]}
+              onChange={(v) => api.setEntry("nakshatraNotes", n, null, v)}
+            />
+          ))}
 
         {section === "fluent" && (
           <>

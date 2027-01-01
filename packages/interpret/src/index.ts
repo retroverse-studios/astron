@@ -10,6 +10,7 @@ import { SHIPPED_CONTENT, type ContentSet } from "./overrides.js";
 
 export * from "./content.js";
 export * from "./fluent.js";
+export * from "./nakshatras.js";
 export * from "./overrides.js";
 export * from "./ai.js";
 export * from "./narrators/index.js";

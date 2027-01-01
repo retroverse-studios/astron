@@ -31,6 +31,11 @@ import {
   isDayChart,
   lunarReturn,
   MAJOR_ASPECTS,
+  nakshatraOf,
+  profectionAt,
+  readSect,
+  ageOn,
+  TRADITIONAL_BODIES,
   MINOR_ASPECTS,
   partOfFortune,
   scanIngresses,
@@ -62,6 +67,7 @@ import {
   FLUENT_PROVENANCE,
   fluentPlacement,
   INTERPRETATION_DISCLAIMER,
+  NAKSHATRA_NOTES,
   mergeContent,
   overridesNote,
   parseOverrides,
@@ -1224,7 +1230,9 @@ addPartnerOptions(
 addCommonOptions(
   program
     .command("dashas")
-    .description("Vimshottari mahadasha timeline (Vedic; sidereal Moon)")
+    .description(
+      "the Moon's nakshatra and the Vimshottari mahadashas (Vedic; sidereal Moon)",
+    )
     .requiredOption("-d, --date <YYYY-MM-DD>", "date of birth"),
 ).action((opts: CommonOpts & { date: string }) => {
   const provider = new SwephProvider();
@@ -1239,6 +1247,7 @@ addCommonOptions(
     "moon",
     { type: "sidereal", ayanamsa },
   );
+  const nakshatra = nakshatraOf(moon.longitude);
   const periods = vimshottariDashas(moon.longitude, moment.utc);
   const now = new Date();
   const current = dashaAt(periods, now);
@@ -1249,6 +1258,7 @@ addCommonOptions(
         {
           siderealMoon: moon.longitude,
           ayanamsa,
+          nakshatra,
           mahadashas: periods,
           current: current
             ? { ...current, antardashas: antardashas(current) }
@@ -1263,6 +1273,13 @@ addCommonOptions(
 
   const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
   const fmtD = (d: Date) => DateTime.fromJSDate(d).toFormat("yyyy-LL-dd");
+  console.log(
+    `\n  THE MOON'S NAKSHATRA  ${nakshatra.name}, ${nakshatra.number} of 27, quarter ${nakshatra.pada}`,
+  );
+  console.log(
+    `  ${nakshatra.symbol}; ${nakshatra.deity}; looked after by ${cap(nakshatra.lord)}`,
+  );
+  console.log(`  ${NAKSHATRA_NOTES[nakshatra.name]}`);
   console.log(
     `\n  VIMSHOTTARI MAHADASHAS  (sidereal ☽ ${formatLongitude(moon.longitude)}, ${ayanamsa})\n`,
   );
@@ -1283,6 +1300,68 @@ addCommonOptions(
       );
     }
   }
+  console.log();
+});
+
+addCommonOptions(
+  program
+    .command("profections")
+    .description(
+      "old Western: born by day or night, and the lord of each year (whole signs)",
+    )
+    .requiredOption("-d, --date <YYYY-MM-DD>", "date of birth")
+    .option("--on <YYYY-MM-DD>", "the date to read (default today)"),
+).action((opts: CommonOpts & { date: string; on?: string }) => {
+  const provider = new SwephProvider();
+  const moment = resolveMoment(opts.date, opts);
+  // The old way is one fixed set of choices, whatever the display options say.
+  const chart = computeChart(
+    {
+      utc: moment.utc,
+      calendar: moment.calendar,
+      location: moment.location,
+      houseSystem: "wholeSign",
+      bodies: TRADITIONAL_BODIES,
+    },
+    provider,
+  );
+  const sect = readSect(chart);
+  if (moment.noTime || !sect || !chart.houses) {
+    fail(
+      "profections are counted from the rising sign: give --time and a place",
+    );
+  }
+  const civil = (iso: string) => {
+    const [year, month, day] = iso.split("-").map(Number);
+    return { year: year!, month: month!, day: day! };
+  };
+  const on = opts.on
+    ? parseDateAt(opts.on, "--on").toISOString().slice(0, 10)
+    : DateTime.now().toISODate();
+  const age = ageOn(civil(opts.date), civil(on));
+  if (age < 0) fail("--on is before the birth");
+  const ascendant = chart.houses.ascendant;
+  const years = Array.from({ length: 12 }, (_, i) =>
+    profectionAt(ascendant, age + i),
+  );
+
+  if (opts.json) {
+    console.log(JSON.stringify({ on, ascendant, sect, years }, null, 2));
+    return;
+  }
+  const names = (bodies: Body[]) =>
+    bodies.map((b) => `${BODY_GLYPHS[b]} ${BODY_NAMES[b]}`).join(", ");
+  console.log(`\n  BORN BY ${sect.sect.toUpperCase()}`);
+  console.log(`  on your side   ${names(sect.inSect)}`);
+  console.log(`  on the other   ${names(sect.outOfSect)}`);
+  console.log(`  said to help   ${names([sect.helper])}`);
+  console.log(`  said to be hard ${names([sect.trouble])}`);
+  console.log(`\n  WHOSE YEAR IT IS  (${on})`);
+  years.forEach((y, i) =>
+    console.log(
+      `  ${i === 0 ? "▶" : " "} age ${String(y.age).padEnd(4)}house ${String(y.house).padEnd(3)}${y.sign.padEnd(12)}${names([y.lord])}`,
+    ),
+  );
   console.log();
 });
 
